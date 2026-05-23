@@ -10,7 +10,7 @@ class CloudflareProvider {
     }
 
     _buildUrl(credential, model) {
-        const modelPath = model || '@cf/moonshotai/kimi-k2-6';
+        const modelPath = model || '@cf/moonshotai/kimi-k2.6';
         return `${this.baseUrl}/${credential.accountId}/ai/run/${modelPath}`;
     }
 
@@ -22,7 +22,7 @@ class CloudflareProvider {
     }
 
     async sendText(credential, messages, options = {}) {
-        const model = options.model || credential.model || '@cf/moonshotai/kimi-k2-6';
+        const model = options.model || credential.model || '@cf/moonshotai/kimi-k2.6';
         const url = this._buildUrl(credential, model);
         const body = {
             messages,

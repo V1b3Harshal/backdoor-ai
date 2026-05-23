@@ -69,7 +69,7 @@ class GoogleProvider {
 
     // ─── HTTP APIs (Vision & Text fallback) ────────────────────────
 
-    async sendImageHttp(credential, base64Data, prompt, model = 'gemini-2.5-flash') {
+    async sendImageHttp(credential, base64Data, prompt, model = 'gemini-3.5-flash') {
         const ai = new GoogleGenAI({ apiKey: credential.apiKey });
         const contents = [{ inlineData: { mimeType: 'image/jpeg', data: base64Data } }, { text: prompt }];
 
@@ -86,7 +86,7 @@ class GoogleProvider {
         return { text: fullText, chunks, model, provider: this.name };
     }
 
-    async sendTextHttp(credential, messages, model = 'gemini-2.5-flash') {
+    async sendTextHttp(credential, messages, model = 'gemini-3.5-flash') {
         const ai = new GoogleGenAI({ apiKey: credential.apiKey });
         const formatted = messages.map(m => ({
             role: m.role === 'assistant' ? 'model' : 'user',
