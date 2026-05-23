@@ -575,6 +575,13 @@ export class BackdoorAIApp extends LitElement {
         }
     }
 
+    async _handleMaximize() {
+        if (window.require) {
+            const { ipcRenderer } = window.require('electron');
+            await ipcRenderer.invoke('window-maximize');
+        }
+    }
+
     async handleHideToggle() {
         if (window.require) {
             const { ipcRenderer } = window.require('electron');
@@ -971,7 +978,7 @@ export class BackdoorAIApp extends LitElement {
                     <div class="traffic-lights">
                         <button class="traffic-light close" @click=${() => this.handleClose()} title="Close"></button>
                         <button class="traffic-light minimize" @click=${() => this._handleMinimize()} title="Minimize"></button>
-                        <button class="traffic-light maximize" title="Maximize"></button>
+                        <button class="traffic-light maximize" @click=${() => this._handleMaximize()} title="Maximize"></button>
                     </div>
                     <div class="drag-region"></div>
                 </div>
