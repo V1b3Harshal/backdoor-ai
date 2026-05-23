@@ -76,7 +76,7 @@ async function routeText(messages, options = {}) {
             return routeText(messages, options);
         }
         if (errStatus === 401 || errStatus === 403) {
-            providerManager.rotateCredential('text', name, credential.id);
+            providerManager.rotateCredential('text', name, credential.id, false);
             return routeText(messages, options);
         }
         throw err;
@@ -116,7 +116,7 @@ async function routeImage(base64Data, prompt, options = {}) {
                 return routeImage(base64Data, prompt, options);
             }
             if (errStatus === 401 || errStatus === 403) {
-                providerManager.rotateCredential('image', name, credential.id);
+                providerManager.rotateCredential('image', name, credential.id, false);
                 return routeImage(base64Data, prompt, options);
             }
             throw err;
@@ -157,7 +157,7 @@ async function routeImage(base64Data, prompt, options = {}) {
             return routeImage(base64Data, prompt, options);
         }
         if (errStatus === 401 || errStatus === 403) {
-            providerManager.rotateCredential('image', name, credential.id);
+            providerManager.rotateCredential('image', name, credential.id, false);
             return routeImage(base64Data, prompt, options);
         }
         throw err;

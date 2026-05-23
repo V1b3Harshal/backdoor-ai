@@ -230,12 +230,23 @@ class ProviderManager {
         return { provider, credential: sorted[0] };
     }
 
-    rotateCredential(capability, provider, credId) {
+    rotateCredential(capability, provider, credId, isTransient = true) {
         const usage = this._getUsage(provider, credId);
         usage.exhausted = true;
         this._save();
         this._notifyRenderer('provider-rotated', { capability, provider, credId, reason: 'quota_exhausted' });
         console.log(`[ProviderManager] Rotated ${provider}/${credId} for ${capability}`);
+
+        if (isTransient) {
+            setTimeout(() => {
+                const currentUsage = this._getUsage(provider, credId);
+                if (currentUsage.exhausted) {
+                    currentUsage.exhausted = false;
+                    this._save();
+                    console.log(`[ProviderManager] Cooldown ended, restored transiently exhausted credential ${provider}/${credId}`);
+                }
+            }, 30000); // 30 seconds cooldown for transient rate limits
+        }
     }
 
     trackUsage(capability, provider, credId, metric) {
