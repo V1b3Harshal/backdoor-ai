@@ -47,6 +47,7 @@ module.exports.formatSpeakerResults = formatSpeakerResults;
 // Audio capture variables
 let systemAudioProc = null;
 let messageBuffer = '';
+let debounceSendTimeout = null;
 
 // Reconnection variables
 let isUserClosing = false;
@@ -76,6 +77,10 @@ function buildContextMessage() {
 
 // Conversation management functions
 function initializeNewSession(profile = null, customPrompt = null) {
+    if (debounceSendTimeout) {
+        clearTimeout(debounceSendTimeout);
+        debounceSendTimeout = null;
+    }
     currentSessionId = Date.now().toString();
     currentTranscription = '';
     conversationHistory = [];
@@ -501,6 +506,14 @@ async function initializeGeminiSession(apiKey, customPrompt = '', profile = 'int
                 onmessage: function (message) {
                     console.log('----------------', message);
 
+                    // Clear any active debounce timer if the user is still speaking/producing audio transcriptions
+                    if (message.serverContent?.inputTranscription) {
+                        if (debounceSendTimeout) {
+                            clearTimeout(debounceSendTimeout);
+                            debounceSendTimeout = null;
+                        }
+                    }
+
                     // Handle input transcription (what was spoken)
                     if (message.serverContent?.inputTranscription?.results) {
                         currentTranscription += formatSpeakerResults(message.serverContent.inputTranscription.results);
@@ -515,10 +528,19 @@ async function initializeGeminiSession(apiKey, customPrompt = '', profile = 'int
                     // if (message.serverContent?.outputTranscription?.text) { ... }
 
                     if (message.serverContent?.generationComplete) {
-                        if (currentTranscription.trim() !== '') {
-                            sendToProviderText(currentTranscription);
-                            currentTranscription = '';
+                        if (debounceSendTimeout) {
+                            clearTimeout(debounceSendTimeout);
                         }
+
+                        // Debounce sending to provider: wait 1.8 seconds of silence to ensure user has finished speaking
+                        debounceSendTimeout = setTimeout(() => {
+                            if (currentTranscription.trim() !== '') {
+                                sendToProviderText(currentTranscription);
+                                currentTranscription = '';
+                            }
+                            debounceSendTimeout = null;
+                        }, 1800);
+
                         messageBuffer = '';
                     }
 
@@ -532,6 +554,10 @@ async function initializeGeminiSession(apiKey, customPrompt = '', profile = 'int
                 },
                 onclose: function (e) {
                     console.log('Session closed:', e.reason);
+                    if (debounceSendTimeout) {
+                        clearTimeout(debounceSendTimeout);
+                        debounceSendTimeout = null;
+                    }
 
                     // Don't reconnect if user intentionally closed
                     if (isUserClosing) {
