@@ -301,7 +301,7 @@ export class AppHeader extends LitElement {
                                         </button>
                                     `
                                   : ''}
-                              <button class="icon-button" @click=${this.onHistoryClick}>
+                              <button class="icon-button" @click=${this.onHistoryClick} title="Conversation History">
                                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                                       <path
                                           fill-rule="evenodd"
@@ -310,7 +310,7 @@ export class AppHeader extends LitElement {
                                       />
                                   </svg>
                               </button>
-                              <button class="icon-button" @click=${this.onCustomizeClick}>
+                              <button class="icon-button" @click=${this.onCustomizeClick} title="Customize Profile & Prompts">
                                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                                       <path
                                           fill-rule="evenodd"
@@ -319,7 +319,7 @@ export class AppHeader extends LitElement {
                                       />
                                   </svg>
                               </button>
-                              <button class="icon-button" @click=${this.onHelpClick}>
+                              <button class="icon-button" @click=${this.onHelpClick} title="Help & Shortcuts">
                                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                                       <path
                                           fill-rule="evenodd"
@@ -332,11 +332,11 @@ export class AppHeader extends LitElement {
                         : ''}
                     ${this.currentView === 'assistant'
                         ? html`
-                              <button @click=${this.onHideToggleClick} class="button">
+                              <button @click=${this.onHideToggleClick} class="button" title="Minimize / Hide Assistant Window">
                                   Hide&nbsp;&nbsp;<span class="key" style="pointer-events: none;">${cheatingDaddy.isMacOS ? 'Cmd' : 'Ctrl'}</span
                                   >&nbsp;&nbsp;<span class="key">&bsol;</span>
                               </button>
-                              <button @click=${this.onCloseClick} class="icon-button window-close">
+                              <button @click=${this.onCloseClick} class="icon-button window-close" title="Close Session">
                                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                                       <path
                                           d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
@@ -345,7 +345,11 @@ export class AppHeader extends LitElement {
                               </button>
                           `
                         : html`
-                              <button @click=${this.isNavigationView() ? this.onBackClick : this.onCloseClick} class="icon-button window-close">
+                              <button
+                                  @click=${this.isNavigationView() ? this.onBackClick : this.onCloseClick}
+                                  class="icon-button window-close"
+                                  title=${this.isNavigationView() ? 'Back to Main' : 'Close Application'}
+                              >
                                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                                       <path
                                           d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
