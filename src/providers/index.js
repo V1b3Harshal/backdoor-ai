@@ -49,23 +49,34 @@ function getProviderForCapability(capability) {
     return { provider: REGISTRY[providerName], name: providerName, credential: creds[0] };
 }
 
-/**
- * Route a TEXT request to the assigned provider.
- * Returns the raw provider response (caller must handle streaming).
- */
 async function routeText(messages, options = {}) {
     const routed = getProviderForCapability('text');
     if (!routed) throw new Error('No text provider available (all credentials exhausted)');
 
     const { provider, name, credential } = routed;
+    const attempts = options.attempts || 0;
     try {
         const result = await provider.sendText(credential, messages, { ...options, model: options.model || credential.model });
         providerManager.trackUsage('text', name, credential.id, { requests: 1 });
         return { ...result, credentialId: credential.id, providerName: name };
     } catch (err) {
-        if (err.status === 429 || err.status === 401 || err.status === 403) {
+        const errStatus =
+            err.status ||
+            err.statusCode ||
+            err.code ||
+            (err.message && err.message.includes('429') ? 429 : null) ||
+            (err.message && err.message.includes('RESOURCE_EXHAUSTED') ? 429 : null);
+        if (errStatus === 429) {
+            if (attempts < 2) {
+                console.log(`Rate limited (429). Retrying in 2 seconds (attempt ${attempts + 1}/2)...`);
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                return routeText(messages, { ...options, attempts: attempts + 1 });
+            }
             providerManager.rotateCredential('text', name, credential.id);
-            // Retry once with next credential
+            return routeText(messages, options);
+        }
+        if (errStatus === 401 || errStatus === 403) {
+            providerManager.rotateCredential('text', name, credential.id);
             return routeText(messages, options);
         }
         throw err;
@@ -80,6 +91,7 @@ async function routeImage(base64Data, prompt, options = {}) {
     if (!routed) throw new Error('No image provider available');
 
     const { provider, name, credential } = routed;
+    const attempts = options.attempts || 0;
 
     // If provider has dedicated sendImageHttp (Google) use it
     if (provider.sendImageHttp) {
@@ -88,7 +100,22 @@ async function routeImage(base64Data, prompt, options = {}) {
             providerManager.trackUsage('image', name, credential.id, { requests: 1, images: 1 });
             return { ...result, credentialId: credential.id, providerName: name };
         } catch (err) {
-            if (err.status === 429 || err.status === 401 || err.status === 403) {
+            const errStatus =
+                err.status ||
+                err.statusCode ||
+                err.code ||
+                (err.message && err.message.includes('429') ? 429 : null) ||
+                (err.message && err.message.includes('RESOURCE_EXHAUSTED') ? 429 : null);
+            if (errStatus === 429) {
+                if (attempts < 2) {
+                    console.log(`Rate limited (429) on image. Retrying in 2 seconds (attempt ${attempts + 1}/2)...`);
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    return routeImage(base64Data, prompt, { ...options, attempts: attempts + 1 });
+                }
+                providerManager.rotateCredential('image', name, credential.id);
+                return routeImage(base64Data, prompt, options);
+            }
+            if (errStatus === 401 || errStatus === 403) {
                 providerManager.rotateCredential('image', name, credential.id);
                 return routeImage(base64Data, prompt, options);
             }
@@ -114,7 +141,22 @@ async function routeImage(base64Data, prompt, options = {}) {
         providerManager.trackUsage('image', name, credential.id, { requests: 1, images: 1 });
         return { ...result, credentialId: credential.id, providerName: name };
     } catch (err) {
-        if (err.status === 429 || err.status === 401 || err.status === 403) {
+        const errStatus =
+            err.status ||
+            err.statusCode ||
+            err.code ||
+            (err.message && err.message.includes('429') ? 429 : null) ||
+            (err.message && err.message.includes('RESOURCE_EXHAUSTED') ? 429 : null);
+        if (errStatus === 429) {
+            if (attempts < 2) {
+                console.log(`Rate limited (429) on image text. Retrying in 2 seconds (attempt ${attempts + 1}/2)...`);
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                return routeImage(base64Data, prompt, { ...options, attempts: attempts + 1 });
+            }
+            providerManager.rotateCredential('image', name, credential.id);
+            return routeImage(base64Data, prompt, options);
+        }
+        if (errStatus === 401 || errStatus === 403) {
             providerManager.rotateCredential('image', name, credential.id);
             return routeImage(base64Data, prompt, options);
         }

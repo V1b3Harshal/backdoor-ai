@@ -313,6 +313,9 @@ async function sendToProviderText(transcription) {
     } catch (error) {
         console.error('Error calling text provider:', error);
         sendToRenderer('update-status', 'Provider error: ' + error.message);
+        setTimeout(() => {
+            sendToRenderer('update-status', 'Listening...');
+        }, 5000);
     }
 }
 
